@@ -1,27 +1,27 @@
-[开发日记](README.md)　/　04　·　2026-12-12 联调
+[Memory Hub](README.md) · Development log 04 of 08 · December 12, 2026
 
-# 手机离开后，谁来翻页？
+# Can the phone stay in a pocket?
 
-我希望手机只在选照片时出现。验收时，我从手机网页多选照片，填满 20 个位置，然后断开手机 Wi-Fi，继续用桌上的按键翻页。最后给开发板断电再上电，已存照片仍能浏览。
+I filled all 20 photo slots from a mobile browser, disconnected the phone from Wi-Fi, and kept browsing with the physical buttons. Then I disconnected power from the board. When it restarted, I could still page through the album.
 
-## 先认按键，再分配动作
+## Mapping the buttons
 
-单测时按下输出低电平，松开恢复高电平。加入 30 毫秒消抖后，串口能成对打印三个键的 `PRESSED` 和 `RELEASED`。后来改了接线，固件也跟着更新。
+In the first bench test, pressing a button pulled its signal low. Releasing it brought the signal high again. With a 30 ms debounce interval, I saw one `PRESSED` and one `RELEASED` event per press on all three buttons. When I changed the wiring, I updated the firmware to match.
 
-| 按键 | 单测接线 | 离线相册实测接线与动作 |
-|---|---|---|
-| 红 K1 | GP1 | GP5 · 上一张 |
-| 黄 K2 | GP2 | GP4 · 随机一张 |
-| 绿 K3 | GP4 | GP2 · 下一张 |
+| Button | Initial pin | Offline album pin | Action in this test |
+|---|---|---|---|
+| Red K1 | GP1 | GP5 | Previous photo |
+| Yellow K2 | GP2 | GP4 | Random photo |
+| Green K3 | GP4 | GP2 | Next photo |
 
-双挂件版本计划只启用红、绿两键，黄键暂时留空。
+I later left the yellow button unassigned in the two-charm version.
 
-## 20 张照片怎么放进板子
+## Fitting 20 photos on the board
 
-手机端把选好的照片处理成适合六色屏的画面，保存时旋转 180° 适配倒装屏幕。板上划出 4 MiB 的相册分区，每张占一个 192 KiB 的固定位置，包含画面、预览和校验信息。20 个位置共用 3.75 MiB。设备离线时直接读取这些画面。
+The phone prepared each image for the six-color panel and rotated it 180° to match the upside-down display mounting. Each 192 KiB slot held a display image, a preview, and integrity data. Together, the 20 slots occupied 3.75 MiB of a 4 MiB partition.
 
-墨水屏刷新需要时间。程序只保留最后一次待处理的选图请求，避免连续按键后还要等设备逐张刷完中间的照片。
+A full refresh takes time. If someone pressed Next three times while the screen was busy, I wanted the frame to skip directly to their final choice. The firmware therefore keeps only the latest pending request.
 
-本次离线相册可以直接翻页。挂件和相册的绑定仍待联调。
+This test covered storage and navigation. At this stage, browsing did not yet require a pair of charms.
 
-[下一篇 · 双标签持续识别](2026-12-13-pn532/README.md)
+[Next · Can one reader detect two charms at once?](2026-12-13-pn532/README.md)

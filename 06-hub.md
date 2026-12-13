@@ -1,13 +1,19 @@
-[开发日记](README.md)　/　06　·　2026-12-13
+[Memory Hub](README.md) · Development log 06 of 08 · December 13, 2026
 
-# 放下两个挂件后，手机可以收起来吗？
-
-把三块模块接到一起后，我先做了一个减法。第一枚挂件放上去，屏幕继续显示原来的英文提示。等第二枚也到位，再从待机画面直接切到照片。这样少刷一次六色全屏。
+# When should the frame show a photo?
 
 > Place both charms here to see your shared memories.
 
-实机试用中，放上指定的两个挂件能打开板上相册，红键和绿键可以前后翻页，移走挂件后回到待机画面。早期随机翻页用的黄键暂时空出来。
+I kept this prompt on screen when the first charm arrived. An earlier idea was to acknowledge the first person with a separate screen. That would have added a full refresh before the friends could see a photo. I let the second charm take them straight into the album.
 
-读头单独轮询，屏幕刷新时也能继续检测。首次漏读先暂停翻页，连续三轮不满足条件才退出。墨水屏仍需要时间完成刷新，离席前要等待机画面真正出现。尚未测量从拿走挂件到照片完全消失的时间。
+## A walk through the interaction
 
-[下一篇 · 两个人一起存照片](07-companion.md)
+With the reader, display, and buttons connected, I placed the two designated charms on the tray. The album opened. Red moved back one photo and green moved forward. I left the yellow button unassigned. When I removed a charm, the frame returned to the prompt.
+
+## What happens while the screen refreshes?
+
+The reader polls independently of the display, so it can detect a change while the panel is busy. The first missed scan pauses navigation. Three consecutive misses end the session.
+
+The previous photo can remain visible while the panel refreshes. Anyone leaving the table should wait for the prompt to reappear. I have yet to measure the interval between lifting a charm and the photo disappearing completely.
+
+[Next · Who controls a shared photo?](07-companion.md)

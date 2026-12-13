@@ -1,21 +1,21 @@
-[开发日记](README.md)　/　01　·　2026-12-07 起
+[Memory Hub](README.md) · Development log 01 of 08 · December 7, 2026
 
-# 屏幕还留着旧照片，程序跑起来了吗？
+# Did the display actually refresh?
 
-后来把屏幕重新接回开发板时，旧照片一直没变。串口已经打印出屏幕型号和引脚，但一分钟后报了 `BUSY timeout`。我把屏幕的供电线误接到了 GND。改回 3V3 OUT 后，绿、蓝、红、黄、白、黑六条色带才重新出现。
+When I reconnected the display, the last photo was still there. The serial monitor listed the right display controller and pins. A minute later, it reported `BUSY timeout`. The old image had made a disconnected screen look like a working one.
 
-这次复测让我保留了最早的色条程序。它不需要手机和网络，能让我直接判断屏幕有没有完成一次新刷新。
+I had connected the display’s power lead to GND. After moving it to 3V3 OUT, I saw six fresh bands of green, blue, red, yellow, white, and black. I kept that first color-bar program as a quick way to check the screen without a phone or network.
 
-## 从串口到手机
+## Testing one component at a time
 
-1. **先看主控。** 烧录 Hello World，串口输出芯片与双核信息。
-2. **再看屏幕。** 用 JD7601 驱动 480 × 720 的 E6 屏。记录六根信号线，方便拆装后逐根复核。
-3. **最后传图。** 照片程序一度反复重启。启动日志指向外部内存初始化失败，把 PSRAM 从 Octal 改为 Quad 后，手机连上板载热点，网页发送的文字和照片都能刷新出来。
+1. **Controller.** I flashed Hello World and checked the chip and core information in the serial monitor.
+2. **Display.** I used the JD7601 controller to drive the 480 × 720 E6 panel. I recorded the six signal connections so I could check them after reassembly.
+3. **Phone upload.** The board kept restarting when I ran the photo application. The boot log pointed to external memory initialization. After I switched the PSRAM setting from Octal to Quad, I connected my phone to the board’s Wi-Fi hotspot and sent text and a photo through the browser. Both appeared on the display.
 
-| 屏幕 | BUSY | CS | DC | RST | SDA（数据） | CLK |
+| Display signal | BUSY | CS | DC | RST | SDA (data) | CLK |
 |---|---|---|---|---|---|---|
-| ESP32-S3 | GP11 | GP12 | GP13 | GP14 | GP15 | GP16 |
+| ESP32-S3 pin | GP11 | GP12 | GP13 | GP14 | GP15 | GP16 |
 
-参考 [lanyangyin 的 JD7601 六色屏项目](https://github.com/lanyangyin/esp32c3supermini-JD7601-37-E6-480x720) 对照同款屏幕的驱动与六色显示流程。上表记录的是本机 S3 接线。
+I used [lanyangyin’s six-color JD7601 project](https://github.com/lanyangyin/esp32c3supermini-JD7601-37-E6-480x720) to check the display sequence. The table shows the wiring on my S3 prototype.
 
-[下一篇 · 六色人像](02-color.md)
+[Next · Can six colors preserve a familiar face?](02-color.md)

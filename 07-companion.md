@@ -1,11 +1,24 @@
-[开发日记](README.md)　/　07　·　2026-12-13
+[Memory Hub](README.md) · Development log 07 of 08 · December 13, 2026
 
-# 两个人怎样各自往同一本相册里放照片？
+# Who controls a shared photo?
 
-我把选照片和看照片分开。见面前，两个人各自扫电脑上的专属码，从朋友列表点 Save，只选想分享的照片。双方都能查看共同相册，只有上传者能改构图或移除。传错照片时，保存提示里有 Undo。
+Each friend scans a personal QR code on the computer before meeting. On their phone, they choose a friend, tap **Save**, and select the photos they want to share. Both friends can browse the shared album. Only the person who added a photo can adjust its crop or remove it. An **Undo** option lets them reverse an accidental upload.
 
-手机浏览器把照片压到长边最多 1200 像素，生成可重新裁切的副本、2:3 预览和倒装屏幕需要的六色帧。原图留在手机。每对朋友在电脑上有各自的相册，每本最多 20 张。
+## What leaves the phone?
 
-我用两个浏览器会话互相上传，再用第三个会话尝试读取不属于它的照片。双方可以看见彼此的预览，对方删除和跨相册读取都被服务端拒绝。填到 20 张后，第 21 张也被拒绝。
+The browser creates a copy with a maximum long edge of 1,200 pixels for later cropping, a 2:3 preview, and a six-color image oriented for the mounted display. The original stays on the phone. The computer stores a separate album for each pair of friends, with up to 20 photos per album.
 
-这轮用的是浏览器与测试图片。已有挂件可以按此前的实测记录登记，新挂件串口输入只做了模拟验证。真实双手机、挂件绑定与电脑到墨水屏的数据同步需要分别验收。
+## Testing the boundaries
+
+I used two browser sessions to upload test images and a third to request an image outside its album.
+
+| Attempt | Result |
+|---|---|
+| Add an image from each of the two sessions | Both friends could see both previews. |
+| Delete the other person’s photo | The server rejected the request. |
+| Read a photo from an unrelated album | The server denied access. |
+| Add a 21st photo | The server kept the album at 20. |
+
+This round used browser sessions and test images. I could register previously tested charms from saved readings. For a new charm, I simulated the serial input. At this point, testing with two physical phones, binding real charms, and syncing to the display were still separate tasks.
+
+[Next · How do photos reach the table?](08-sync.md)

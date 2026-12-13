@@ -1,23 +1,34 @@
-# 两个挂件，一块六色屏
+# Memory Hub
 
-我想让两个朋友把挂件放到桌上，就能一起翻看事先选好的照片。手机用来选照片，坐下来以后，按桌上的实体键就能翻页。
+**A six-color E Ink photo frame that two friends open together.**
 
-手机上传的新照片已经能同步到桌面。放下两个挂件就能看照片，按实体键翻页，拿走一个挂件后屏幕恢复待机。单用充电宝供电也能打开并翻看已缓存的相册。
+I wanted to bring a familiar moment to the dinner table. One friend asks, “Remember this?” and the other fills in a detail they had forgotten. How could a photo start that conversation while both phones stay in pockets?
 
-## 开发日记
+Before meeting, each friend chooses a few photos on their phone. At the table, they place their NFC charms on the same tray. The frame opens the album they share. Either person can turn the page with a button or close the album by picking up their charm.
 
-| 日期 | 这次想弄清楚什么 | 实测结果 |
+[See the eight-step walkthrough](08-sync.md#eight-checks-on-the-assembled-prototype) · [Explore the NFC experiment](2026-12-13-pn532/README.md) · [Browse the test code](2026-12-13-pn532/firmware/)
+
+## What changed during prototyping
+
+- **One charm keeps the screen on standby.** I skipped an intermediate “waiting for a friend” screen because every full-color refresh takes time. When the second charm arrives, the frame goes straight to the first photo.
+- **One missed scan pauses the buttons.** The reader sometimes lost sight of a stationary charm. I gave it two more scans to recover before closing the album.
+- **The last complete album stays on the frame.** I tested browsing on a power bank after syncing. Friends can leave the computer behind once the photos are on the device.
+
+## Development log
+
+| December 2026 | Design question | What I tested |
 |---|---|---|
-| 12 月 7 日 | [01 · 屏幕还留着旧照片，程序跑起来了吗？](01-display.md) | 六色色条、文字和手机传图均可显示 |
-| 12 月 7 日 | [02 · 六种颜色怎么还原人像？](02-color.md) | 比较选色和抖动，选定 Lab 与 100% 误差扩散 |
-| 12 月 7 日 | [03 · 挂件拿走再放回，还认得吗？](03-tag.md) | 逐个读取两种长度的标签编号，检测移开 |
-| 12 月 12 日前完成 | [04 · 手机离开后，谁来翻页？](04-album.md) | 三键翻页，保存 20 张，重启后可浏览 |
-| 12 月 13 日 | [05 · 两枚贴纸没动，为什么读头说都走了？](2026-12-13-pn532/README.md) | 调整轮询后，连续 80 次扫描均读到双标签 |
-| 12 月 13 日 | [06 · 放下两个挂件后，手机可以收起来吗？](06-hub.md) | 实机完成待机、双挂件开相册与按键翻页 |
-| 12 月 13 日 | [07 · 两个人怎样各自往同一本相册里放照片？](07-companion.md) | 独立浏览器会话验证双向保存和权限 |
-| 12 月 13 日 | [08 · 手机放下后，照片怎么到桌面？](08-sync.md) | 手机上传与整机 8 项联测通过，充电宝独立供电复测通过 |
+| Dec 7 | [01 · Did the display actually refresh?](01-display.md) | Color bars, text, and a photo sent from a phone |
+| Dec 7 | [02 · Can six colors preserve a familiar face?](02-color.md) | Color matching and dithering on the same portrait |
+| Dec 7 | [03 · Does the reader recognize a returning charm?](03-tag.md) | Removal and repeat reads with two tag types |
+| Dec 12 | [04 · Can the phone stay in a pocket?](04-album.md) | Physical controls and 20 photos retained after a restart |
+| Dec 13 | [05 · Can one reader detect two charms at once?](2026-12-13-pn532/README.md) | Both tags detected in 80 consecutive scans at one fixed position |
+| Dec 13 | [06 · When should the frame show a photo?](06-hub.md) | Standby, opening, page turns, and closing |
+| Dec 13 | [07 · Who controls a shared photo?](07-companion.md) | Uploads, editing permissions, and album boundaries |
+| Dec 13 | [08 · How do photos reach the table?](08-sync.md) | Eight integration checks and a separate power bank trial |
 
-以上记录整理自 2026 年的开发测试。第 04 篇合并了早期按键单测与 12 月 12 日的相册联调。第 05 篇附 [ESP-IDF 测试源码](2026-12-13-pn532/firmware/)。
+## Scope
 
-**复用提示**　使用 ESP32-S3-Pico-M、3.7 英寸 E6 墨水屏、PN532 V3 和 ST003 三键模块。文中接线对应这块样机。公开记录省略了个人照片、标签编号与网络凭据。
+These notes document **prototype V2.3**. I tested the hardware and software together. Whether the photos help friends start or sustain a conversation remains an open question for a study with participants.
 
+The prototype uses an ESP32-S3-Pico-M, a 3.7-inch E6 display, a PN532 V3 reader, and an ST003 button module. This repository includes the standalone dual-tag experiment. The full frame firmware, companion app, personal photos, tag IDs, and network credentials are outside this release.

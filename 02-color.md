@@ -1,18 +1,20 @@
-[开发日记](README.md)　/　02　·　2026-12-07
+[Memory Hub](README.md) · Development log 02 of 08 · December 7, 2026
 
-# 六种颜色怎么还原人像？
+# Can six colors preserve a familiar face?
 
-照片第一次显示成功时，最先注意到的是脸颊上的杂色点。为了看清调整到底改变了什么，我把同一张人像反复推到屏幕上，重点看眼睛、嘴唇、发丝和浅色衣物。
+The first detail I noticed in the portrait was a scatter of colored dots across the cheeks. I sent the same photo to the panel repeatedly, checking the eyes, lips, strands of hair, and light fabric each time.
 
-| 调整项 | 我看到的差别 | 最后的选择 |
+| Setting | What I saw on the panel | Decision |
 |---|---|---|
-| 选色方式 | 开启 Lab 后，眼周和发丝边缘更容易分辨，唇色也更清楚 | 开启 Lab |
-| Floyd–Steinberg 误差扩散 | 最初觉得 100% 的色阶太多，一度偏向 90%。搭配 Lab 重新看过后，更喜欢 100% 的效果 | 100%，保留 90% 作对照 |
+| Color matching in CIELAB (Lab) | I could distinguish the edges around the eyes and hair more easily. The lip color was clearer. | Enable Lab matching |
+| Floyd–Steinberg error diffusion | At first I preferred 90% because the tonal pattern at 100% looked busy. With Lab enabled, I preferred the full-strength version. | Use 100% and keep 90% for comparison |
 
-选色决定每个像素用哪种墨色。误差扩散把这个像素没有表现出来的色差分给邻近像素，让许多小色点一起表现明暗过渡。近看仍然能看见颗粒。
+Color matching picks one of six inks for each pixel. Error diffusion passes the remaining color difference to neighboring pixels. Together, the dots suggest gradual changes in light and shade. Up close, the grain is still visible.
 
-这里的判断来自实屏观感。留存的开关 Lab 对比照拍摄距离和光线不同，也没有逐张记录抖动比例，因此不能据此计算降噪幅度，或把它们标成 90% 与 100% 的对照图。
+## What the comparison can show
 
-参考 [paperlesspaper/epdoptimize](https://github.com/paperlesspaper/epdoptimize) 的电子纸图像处理思路，把选色和抖动分开比较。
+I made this choice by looking at the physical display. The reference photos for Lab on and off differ in lighting and camera distance, and I did not record the diffusion strength for every shot. Those photos cannot establish a numerical reduction in noise or serve as a controlled 90% versus 100% comparison.
 
-[下一篇 · 识别挂件](03-tag.md)
+[paperlesspaper’s epdoptimize](https://github.com/paperlesspaper/epdoptimize) informed my decision to evaluate color matching and dithering separately.
+
+[Next · Does the reader recognize a returning charm?](03-tag.md)

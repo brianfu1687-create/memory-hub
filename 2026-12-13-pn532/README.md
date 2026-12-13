@@ -1,32 +1,32 @@
-[开发日记](../README.md)　/　05　·　2026-12-13
+[Memory Hub](../README.md) · Development log 05 of 08 · December 13, 2026
 
-# 两枚贴纸没动，为什么读头说都走了？
+# Can one reader detect two charms at once?
 
-第一次看到 `NbTg=2` 时，我以为双挂件已经跑通了。可把两枚贴纸留在读头上，下一轮就有可能只剩一枚，再过一会儿，连续 20 次扫描都显示为空。要是让这个信号直接控制相册，朋友刚放下挂件，照片就可能消失。
+The first time the serial monitor printed `NbTg=2`, I thought I had solved the problem. Both stickers stayed still, yet the next scan sometimes detected just one. Soon the reader reported an empty tray for 20 scans in a row. If every scan controlled the screen directly, a photo could disappear while both friends were still looking at it.
 
-## 先排除一个猜测
+## Is the second sticker causing the problem?
 
-把第二枚贴纸拿开，只留一枚静置，也出现了读到一次后连续报空的情况。于是我先保留同一个读头和原来的接线，调整每轮扫描的方式。
+I removed one sticker. The reader detected the remaining sticker once, then repeatedly reported an empty tray. That gave me a simpler experiment. I kept the reader and wiring unchanged and varied how each scan started.
 
-| 版本 | 每轮怎么读 | 静置时的记录 |
+| Version | Scan sequence | Observation with stationary tags |
 |---|---|---|
-| V1 | 重复发送双目标寻卡命令 | 能读到两个 UID，随后多次出现 `empty=20` |
-| V2 | 关射频场，等 50 ms，开场，再等 30 ms，然后寻卡 | 单枚和双枚都能连续读到 |
+| V1 | Repeat the two-target polling command | Both IDs appeared initially, followed by repeated batches of `empty=20`. |
+| V2 | Turn the radio field off for 50 ms, turn it back on, wait 30 ms, then poll | The reader continued to detect both single tags and pairs. |
 
-两版都用 `InListPassiveTarget`，参数为 `MaxTg=2`、Type A。改变射频场后，本轮持续报空的现象消失了。日志无法单独证明是哪一枚标签进入了休眠。
+Both versions used `InListPassiveTarget` with `MaxTg=2` and Type A tags. Cycling the field stopped the repeated empty readings in this run. The log alone could not tell me whether either tag had gone to sleep.
 
-## 四个动作，一次连续测试
+## Four actions in one continuous run
 
-下表按同一次串口记录的时间顺序整理。每组 20 次，只统计摆放状态不变的完整组，截图重叠部分只算一次。
+The reader reported batches of 20 scans. I counted only complete batches with unchanged placement and counted overlapping portions of screenshots once.
 
-| 动作 | 完整组 | 串口结果 |
+| Action | Batches | Result |
 |---|---:|---|
-| 放上 A | 5 | 100 次均读到一枚 |
-| 保留 A，再放上 B | 4 | 80 次均同时读到两枚，出现 `PAIR STABLE` |
-| 取走 B | 2 | 先 `PAIR HOLD`，再 `PAIR EXIT`，40 次均读到一枚 |
-| 取走 A | 2 | 40 次均为空 |
+| Place A | 5 | One tag in all 100 scans |
+| Leave A in place and add B | 4 | Both tags in all 80 scans, with `PAIR STABLE` |
+| Remove B | 2 | `PAIR HOLD` followed by `PAIR EXIT`, then one tag in all 40 scans |
+| Remove A | 2 | Empty tray in all 40 scans |
 
-下面摘录双标签阶段的连续四组统计，左侧是启动后的毫秒数。省略了日志前缀和标签编号。
+These are the four consecutive batches with both tags present. The first column gives milliseconds since startup. I removed the log prefixes and tag IDs.
 
 ```text
 67354   20 scans: empty=0 single=0 dual=20 errors=0
@@ -35,20 +35,22 @@
 92554   20 scans: empty=0 single=0 dual=20 errors=0
 ```
 
-## 什么时候才算两个人都在？
+## When should the album open?
 
-只有同一轮读到两个不同的 UID，且连续两轮组合相同，程序才确认配对。先后各读到一枚不能凑成一对。短暂漏读先暂停，连续三轮未确认原组合就退出。若直接换成另一对，立即退出旧组合，重新确认新组合。
+The reader must see two distinct IDs together in two consecutive scans. Their order can change. Two separate single-tag readings never count as a pair.
 
-这轮先保留单读头。80 次扫描来自同一摆位，接下来要隔着打印好的托盘，装上实际挂件和钥匙环，再交换左右位置反复放取。相册联动还要单独验证。
+One missed scan pauses navigation. If the same pair returns within the next two scans, navigation resumes. Three consecutive misses close the album. A different complete pair ends the previous session immediately and starts a new confirmation sequence.
 
-## 复现实验
+I kept the single reader for the prototype. **All 80 dual-tag scans came from one placement.** Testing repeated placements, swapping sides, and adding the printed tray and key rings would help establish how much variation the reader can tolerate.
 
-使用 ESP-IDF 5.5.6，按[单标签接线记录](../03-tag.md)连接。进入本篇的 `firmware` 目录，运行 `idf.py build`。这是独立测试应用，只读标签，串口速率 115200。烧录会替换设备上的应用，已有相册的板子应先核对分区并保留恢复副本。
+## Reproduce the bench test
 
-依次完成表中的四个动作，每次改变摆位后跳过第一组混合统计，等至少两组完整统计。复现双卡 80 次时需等四组。串口会打印实际 UID，对外分享前请遮去编号。
+Use ESP-IDF 5.5.6 and the [wiring from the single-tag test](../03-tag.md). Run `idf.py build` inside this note’s [firmware directory](firmware/). The standalone application reads tags without writing to them. Flashing it replaces the application on the board. Check the partition layout and keep a recovery copy before using a board that already stores an album.
 
-- [寻卡与射频场控制](firmware/main/main.c)
-- [双目标解析和配对判断](firmware/main/dual.h)
-- [启动时的模拟帧自测](firmware/main/selftest.h)
+Open a serial monitor at 115200 baud and follow the four actions above. After each change, discard the first mixed batch and wait for at least two complete batches. For the 80-scan comparison, wait for four complete batches with both tags in place. The monitor prints tag IDs, so redact them before sharing logs.
 
-[返回全部记录](../README.md)
+- [Polling and radio field control](firmware/main/main.c)
+- [Parsing and pair detection](firmware/main/dual.h)
+- [Startup tests with simulated responses](firmware/main/selftest.h)
+
+[Next · When should the frame show a photo?](../06-hub.md)

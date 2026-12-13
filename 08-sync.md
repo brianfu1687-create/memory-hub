@@ -1,35 +1,48 @@
-[开发日记](README.md)　/　08　·　2026-12-13
+[Memory Hub](README.md) · Development log 08 of 08 · December 13, 2026
 
-# 手机放下后，照片怎么到桌面？
+# How do photos reach the table?
 
-手机在保存时就生成适配六色屏的画面。电脑只把共同池里的屏幕图发给桌面设备。两枚挂件按任意次序放下，都能算出同一个组合编号。设备只在组合匹配时打开对应的相册。
+When someone saves a photo, their phone prepares an image for the six-color screen. The computer sends the frame only the display images from the shared album. The frame combines the two charm IDs in a consistent order, so either friend can place their charm first.
 
-板上留两个存储区。新版相册先写到备用区，逐张检查图片摘要，再核对一次清单，全部通过才切换。这样下载中途断网时，还能保留上一次完整同步的相册。离线时也会保留旧内容，删除和换绑需要额外验收。
+## Keeping the last complete album
 
-固件已编译。用测试数据验证了相册清单、20 张上限、单帧大小与摘要，以及拒绝跨相册读取。下一步在实机验证手机新增照片、双挂件开相册、移走锁定与离线翻页。
+The frame has two storage areas. It writes incoming photos to the spare area, checks each image against its expected hash, and checks the album list again before switching over. If a transfer stops halfway through, the previous complete album remains available.
 
-## 第一次上板时为什么反复重启？
+That choice has a privacy trade-off. An offline frame can retain older content. Deleting a photo or replacing a charm requires a separate check that the frame has received the change.
 
-终端看起来停在屏幕初始化，回看整轮日志才发现相册缓存已经就绪。Wi-Fi 启动时只分配到 8 个接收缓冲区，目标为 10 个。初始化返回 ESP_ERR_NO_MEM，程序随后重启。
+With test data, I checked the album list, the 20-photo limit, the size and hash of each display image, and the rejection of requests for images from other albums.
 
-原先刷屏会额外申请 172,800 字节的整帧缓冲，等待墨水屏刷新完成才释放。V2.1 改用 4,096 字节的缓冲区分块发送，最后一块发完就释放。Wi-Fi 初始化返回错误时保留离线浏览。修订版已编译，实机复测待完成。
+## Why did the board keep restarting?
 
-V2.1 上板后，Wi-Fi 成功分配了 10 个接收缓冲区，连上家庭网络并开始接收 4 张照片。串口在第 2 张保存后断开，整本相册是否已写入还需确认。另一次启动问题出现在 PN532 首次 I²C 写入，失败后读卡任务直接退出。V2.2 让读头优先启动，通信失败时保持锁定并重试，等待实机复测。
+The last line I could see mentioned display initialization. Reading a full boot cycle showed that the album cache was already ready. Wi-Fi had allocated only 8 of its 10 receive buffers. Initialization returned `ESP_ERR_NO_MEM`, and the board restarted.
 
-## V2.3 联测 · 接回按键电源后，8 项通过
+**V2.1 · Display memory.** The display routine held an extra 172,800-byte copy of the image until the panel finished refreshing. I replaced it with a 4,096-byte buffer that sends the image in chunks and releases the memory after the final transfer. I also kept offline browsing available if Wi-Fi initialization failed.
 
-重启日志确认板上有 4 张缓存。屏幕和 Wi-Fi 启动前，读头的时钟线已多次读到低电平。更换时钟线并断电重启后读卡恢复，单凭这次操作无法确定故障原因。
+On the next run, Wi-Fi allocated all 10 buffers and began receiving four photos. The serial connection dropped after the second save. A later boot log confirmed that all four photos were in the cache.
 
-接回按键模块的 VCC 后，实际操作依次验证了以下 8 项。
+**V2.2 · Reader startup.** A failed first I²C write could end the reader task. I moved reader initialization ahead of the display and Wi-Fi. If communication failed, the album stayed locked and the reader retried.
 
-| 操作 | 观察结果 |
-|---|---|
-| 1–3 · 空托盘、放一个挂件、再放第二个 | 前两种保持英文待机，两个匹配挂件一起放下后打开共同相册 |
-| 4–6 · 绿键、红键、拿走一个挂件 | 下一张、上一张、返回待机 |
-| 7–8 · 手机上传新照片、重新放上两个挂件 | 设备自动同步，墨水屏显示新照片 |
+**V2.3 · Hardware check.** The clock line repeatedly read low even before the display and Wi-Fi started. Reading resumed after I replaced the clock wire and cycled power. Since I changed both at once, I could not isolate the cause.
 
-串口记录显示 `album: OPEN` 和 `PAIR STABLE`，随后电脑端 Miniterm 读取串口时提示拒绝访问。8 项结果来自实际操作，串口中断原因尚未确认。
+## Eight checks on the assembled prototype
 
-## 拔掉电脑之后还能看吗？
+After reconnecting power to the button module, I ran these checks in order. All eight passed in this session.
 
-手机端实测通过。手机新增照片后，重新放下两枚挂件，桌面上就能看到新照片。接着我断开电脑供电，单用充电宝启动设备。两枚挂件仍然能打开缓存相册，按键可以翻页，拿走一枚后屏幕回到待机。见面前要同步新照片时，仍需运行电脑上的局域网服务。本次没有测量续航时长。
+| Step | Action | Observed behavior |
+|---:|---|---|
+| 1 | Leave the tray empty | The standby prompt stayed visible. |
+| 2 | Place one charm | The prompt stayed visible. |
+| 3 | Add the matching charm | The shared album opened. |
+| 4 | Press green | The next photo appeared. |
+| 5 | Press red | The previous photo returned. |
+| 6 | Remove one charm | The frame returned to standby. |
+| 7 | Upload a new photo from a phone | The frame synced automatically. |
+| 8 | Place both charms again | The new photo appeared on the E Ink screen. |
+
+I recorded these results by operating the prototype. The serial log captured `album: OPEN` and `PAIR STABLE` before Miniterm reported an access error. I could not determine why the monitor disconnected.
+
+## Could I leave the computer behind?
+
+I disconnected USB power from the computer and started the frame on a power bank. Both charms opened the cached album, the buttons turned pages, and removing one charm returned the frame to standby. Syncing new photos still requires the computer’s local network service. I did not measure battery life.
+
+[Back to the development log](README.md)
