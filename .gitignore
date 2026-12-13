@@ -1,0 +1,14 @@
+**/build*/
+**/verified/
+**/out/
+**/.vscode/
+**/sdkconfig
+**/sdkconfig.old
+**/wifi_password.txt
+*.bin
+*.elf
+*.log
+*.png
+*.jpg
+*.jpeg
+.env*
